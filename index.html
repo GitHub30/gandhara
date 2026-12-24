@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2の壁</title>
+<meta name="claude:search" content="「2の壁」に自分で挑戦する体験ページ。離れた2人の○×の答えを決めたり、もつれた粒子を測る向きのダイヤルを回したりして、旅人が石積みの壁を越えられるかを試す。青い空と灰色の壁の絵が、壁を越えると朝焼けに変わる。CHSHゲーム、ベルの不等式、量子もつれの体験型の解説。">
+<meta name="description" content="離れた2人が、連絡せずに答えを合わせるゲーム。どんな作戦でも越えられない「2の壁」に挑戦し、量子もつれなら越えられることを確かめる体験ページです。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232747b8'/%3E%3Cpath d='M9 5h8v6H9zM18 5h5v3h-5zM18 9h5v2h-5zM9 12h5v2H9zM15 12h8v2h-8zM9 15h5v6H9zM15 15h8v6h-8zM9 22h8v5H9zM18 22h5v2h-5zM18 25h5v2h-5z' fill='%23e4e7e2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Zen+Kaku+Gothic+New:wght@400;700;900&amp;display=swap">
+<style>
+/* 空と山の色は、壁を越えたときに朝焼けへ滑らかに変わる */
+@property --sky1{syntax:'<color>';inherits:true;initial-value:#2747b8}
+@property --sky2{syntax:'<color>';inherits:true;initial-value:#9bbaf4}
+@property --snow{syntax:'<color>';inherits:true;initial-value:#eef3ff}
+@property --snow2{syntax:'<color>';inherits:true;initial-value:#bccff6}
+@property --hill{syntax:'<color>';inherits:true;initial-value:#6485d9}
+@property --hill2{syntax:'<color>';inherits:true;initial-value:#4465c4}
+@property --dome{syntax:'<color>';inherits:true;initial-value:#c9d7f7}
+@property --dome2{syntax:'<color>';inherits:true;initial-value:#93abe6}
+@property --onsky{syntax:'<color>';inherits:true;initial-value:#ffffff}
+
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(#ffffff,#13181e);
+  --ink:light-dark(#17202b,#eef1f4);
+  --sub:light-dark(#4b5763,#abb5bf);
+  --line:light-dark(#c8ced3,#3b4650);
+  --stone:light-dark(#eceeeb,#1c232a);
+  --a:light-dark(#2747b8,#7391f5);
+  --b:light-dark(#c47600,#d08a10);
+  --red:light-dark(#c23a2b,#f0705f);
+  --saffron:light-dark(#f7a80d,#dc9207);
+  --lapis:light-dark(#2747b8,#1b3391);
+  --road:light-dark(#2b353e,#0b0f13);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure,ul{margin:0;padding:0}
+h1{font:400 clamp(40px,5.4vw,52px)/1.05 "Dela Gothic One","Zen Kaku Gothic New",sans-serif}
+h2{font-weight:900;font-size:clamp(23px,2.6vw,32px);line-height:1.35;word-break:auto-phrase;text-wrap:balance}
+h3{font-weight:900;font-size:19px;line-height:1.45;word-break:auto-phrase}
+p{max-width:36em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:3px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.in{width:min(1240px,100%);margin-inline:auto;padding-inline:max(16px,3.2vw)}
+
+/* ── 舞台 ── */
+.play{
+  --sky1:light-dark(#2747b8,#182d84);--sky2:light-dark(#9bbaf4,#5475d0);
+  --snow:light-dark(#eef3ff,#b9c9f2);--snow2:light-dark(#bccff6,#7f98dc);
+  --hill:light-dark(#6485d9,#3b58b4);--hill2:light-dark(#4465c4,#2a4399);
+  --dome:light-dark(#c9d7f7,#8aa2e2);--dome2:light-dark(#93abe6,#5f7bcb);
+  --onsky:#ffffff;
+  transition:--sky1 1.3s,--sky2 1.3s,--snow 1.3s,--snow2 1.3s,--hill 1.3s,--hill2 1.3s,--dome 1.3s,--dome2 1.3s,--onsky .6s .2s;
+}
+.play.open{
+  --sky1:light-dark(#f7a80d,#dc9207);--sky2:light-dark(#ffeab8,#f8cf7c);
+  --snow:light-dark(#fffaf0,#fff0d2);--snow2:light-dark(#fbd595,#efb662);
+  --hill:light-dark(#eeac52,#cf8a35);--hill2:light-dark(#d18838,#a9691f);
+  --dome:#ffffff;--dome2:light-dark(#f3cd92,#e2b06a);
+  --onsky:#17202b;
+}
+.play>header{background:var(--sky1);color:var(--onsky);padding-block:26px 6px}
+.play>header p{margin-top:12px;line-height:1.65;word-break:auto-phrase;text-wrap:pretty}
+.stage{position:sticky;top:0;z-index:2;background:var(--paper)}
+#scene{display:block;width:100%;height:200px;overflow:hidden}
+#scene text{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700}
+.cap{background:var(--stone);display:flex;align-items:center;padding-block:9px;min-height:68px}
+.cap p{max-width:1240px;font-weight:700;line-height:1.55;word-break:auto-phrase}
+@media(max-height:560px){.stage{position:static}}
+
+.stone{transform-box:fill-box;transform-origin:center;transition:transform .75s cubic-bezier(.5,.05,.75,.6) var(--d)}
+.open .stone{transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.joint{transition:opacity .25s .35s}.open .joint{opacity:0;transition:opacity .15s}
+.sun{transform:translateY(70%);opacity:0;transform-box:fill-box;transition:transform 1.5s cubic-bezier(.2,.7,.3,1),opacity .8s}
+.open .sun{transform:none;opacity:1}
+#tag{transition:transform .22s}
+.walk .foot{animation:foot .34s infinite alternate ease-in-out}.walk .foot+.foot{animation-delay:-.34s}
+.walk .body{animation:bob .17s infinite alternate ease-in-out}
+@keyframes foot{from{transform:translateX(-4px)}to{transform:translateX(5px)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+
+/* ── 操作盤 ── */
+.board{padding-block:22px 44px}
+.modes,.pick{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.modes button,.pick button{border:0;border-radius:0;background:var(--paper);min-height:48px;padding:6px 4px;font-size:15px;font-weight:700;line-height:1.35;word-break:auto-phrase;text-wrap:balance}
+.modes button+button,.pick button+button{border-left:2px solid var(--ink)}
+.modes [aria-pressed=true],.pick [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.modes :focus-visible,.pick :focus-visible{outline-offset:-6px}
+.cols{display:grid;gap:26px}
+.left{display:grid;gap:22px;align-content:start}
+.txt{display:grid;gap:12px;align-content:start}
+.txt h2{font-size:22px}
+
+.tbl{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:8px;align-self:start}
+.corner{font-size:13px;line-height:1.4;color:var(--sub);text-align:center;align-self:center}
+.hd{display:flex;align-items:center;justify-content:center;gap:10px}
+.hd.row{flex-direction:column;gap:6px;padding-top:14px}
+.card{flex:none;width:30px;height:38px;border-radius:4px;border:3px solid var(--p);display:grid;place-items:center;font-weight:900;font-size:16px;line-height:1}
+.card.A{--p:var(--a)}.card.B{--p:var(--b)}
+.card.c0{background:#fff;color:#17202b}.card.c1{background:#17202b;color:#fff}
+.flip{width:58px;height:48px;border:2px solid var(--ink);background:var(--paper);font-size:27px;font-weight:900;line-height:1;padding:0 0 3px;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.flip:active{transform:translateY(3px);box-shadow:none}
+.way{width:44px;height:44px;display:none}
+.pairmode .way{display:block}.pairmode .flip{display:none}
+.goal{font-size:13px;line-height:1.3;text-align:center;margin-bottom:4px}
+.cell{position:relative;height:84px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--ink)}
+.cell.hit{animation:hit .7s}
+@keyframes hit{0%,55%{outline:5px solid var(--red);outline-offset:0}100%{outline:5px solid transparent;outline-offset:0}}
+.face{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;line-height:1.35;text-align:center;border-radius:4px}
+.face.inv{background:var(--ink);color:var(--paper);clip-path:inset(calc(100% - var(--w,100%)) 0 0 0)}
+.ans{font-size:23px;font-weight:900;line-height:1.35}.gain{font-weight:700}
+
+.side{display:grid;gap:14px;align-content:start}
+.log{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:340px}
+.log i{font-style:normal;height:30px;border-radius:3px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.log .up{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.log .down{border:2px solid var(--ink);color:var(--ink)}
+.go,.sub{min-width:9em;min-height:48px;padding:8px 18px;font-weight:700;line-height:1.4;border:2px solid var(--ink);justify-self:start}
+.go{background:var(--red);border-color:var(--red);color:light-dark(#fff,#17202b)}
+.sub{background:var(--paper)}
+.go[aria-disabled=true]{opacity:.6;cursor:default}
+.small{font-size:14px;color:var(--sub);line-height:1.6;word-break:auto-phrase;text-wrap:pretty}
+[hidden]{display:none!important}
+
+#dial{display:block;width:min(100%,320px);margin-inline:auto;overflow:visible}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.mid{text-align:center;margin-inline:auto}
+.pairmode .tbl{order:3}
+.hand{cursor:grab;outline:none}
+.hand:active{cursor:grabbing}
+.hand rect{stroke-width:4}
+.hand:focus-visible rect{stroke:var(--red);stroke-width:6}
+.hand text{font-weight:900;font-size:19px;text-anchor:middle}
+
+@media(min-width:620px){
+  #scene{height:270px}
+  .cap{min-height:48px}
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 32px}
+  #s-plan{grid-column:1/-1;grid-template-columns:auto minmax(0,340px);justify-content:space-between;align-items:center}
+  #s-plan .log{grid-column:2;grid-row:1/span 3}
+  .pairmode .tbl{grid-column:1/-1}
+}
+@media(min-width:960px){
+  .play{display:grid;grid-template-columns:minmax(0,1fr)}
+  .play>header{grid-area:1/1;z-index:3;align-self:start;background:none;padding-top:36px;pointer-events:none}
+  .play>header p{max-width:27em}
+  .stage{grid-area:1/1;position:static}
+  #scene{height:clamp(340px,min(31vw,50vh),470px)}
+  .cap p{font-size:18px}
+  .cols{grid-template-columns:minmax(0,1fr) 330px minmax(0,1fr);gap:28px}
+  #s-plan{grid-column:auto;grid-template-columns:minmax(0,1fr)}
+  #s-plan .log{grid-column:auto;grid-row:auto}
+  .pairmode .tbl{order:0;grid-column:auto}
+  #dial{width:min(100%,clamp(250px,34vh,330px))}
+}
+@media(min-width:1160px){.cols{grid-template-columns:minmax(0,1fr) 392px minmax(0,1fr);gap:44px}}
+
+/* ── 解説 ── */
+.band{padding-block:clamp(40px,5vw,72px)}
+.why{background:var(--stone)}
+.two{display:grid;gap:34px;margin-top:28px}
+.two>div{display:grid;gap:12px;align-content:start}
+.fill{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fill i{height:96px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--ink);background:linear-gradient(to top,var(--ink) var(--w),transparent var(--w));display:grid;place-items:center;font-style:normal;font-weight:900;font-size:17px;color:var(--c,var(--paper))}
+.sum{font-weight:900;font-size:clamp(24px,3vw,34px);line-height:1.3}
+.sum span{font-size:16px;font-weight:700}
+
+.real{background:var(--paper)}
+.real>.in>p{margin-top:14px}
+.exp{margin-top:34px;display:grid;gap:30px}
+.run{display:grid;gap:12px 32px}
+.run h3{font-size:18px}
+.plot{position:relative;height:74px}
+.plot b,.plot i{position:absolute;display:block}
+.plot .wall{left:0;top:0;height:46px;width:10%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='46'%3E%3Cpath fill='%234a555c' d='M0 0h44v46H0z'/%3E%3Cpath fill='%23c8cdc8' d='M1 1h24v19H1zM1 28h14v17H1z'/%3E%3Cpath fill='%239ba5a2' d='M26 1h17v6H26zM26 14h17v6H26zM16 28h27v17H16z'/%3E%3Cpath fill='%23dfe2dd' d='M26 7.500h17v6H26zM1 21h28v6H1z'/%3E%3Cpath fill='%23b3bab6' d='M30 21h13v6H30z'/%3E%3C/svg%3E") right top}
+.plot .axis{left:0;right:0;top:46px;height:1px;background:var(--line)}
+.plot .lim{left:92.84%;top:0;height:46px;border-left:1.5px dashed var(--sub)}
+.plot .err{top:22px;height:2px;background:var(--red)}
+.plot .err::before,.plot .err::after{content:"";position:absolute;top:-6px;height:14px;width:2px;background:var(--red)}
+.plot .err::before{left:0}.plot .err::after{right:0}
+.plot .dot{top:16px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--paper)}
+.plot span{position:absolute;top:50px;font-size:13px;line-height:1.4;color:var(--sub);white-space:nowrap}
+.plot .note{top:14px}
+.val{font-size:clamp(30px,4.4vw,44px);font-weight:900;line-height:1.15}
+.val small{font-size:16px;font-weight:700}
+@media(min-width:760px){
+  .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+  .run{grid-template-columns:minmax(0,15.5em) minmax(0,1fr)}
+}
+
+.beyond{background:var(--saffron);color:#17202b;padding-bottom:0;--dome:#fff;--dome2:light-dark(#f6d193,#e9bd7a);--hill:light-dark(#e6930b,#bf7a05);--hill2:light-dark(#c87a08,#9c6206)}
+.end{display:block;width:100%;height:clamp(150px,19vw,250px);margin-top:18px}
+.beyond .in{display:grid;gap:26px}
+.beyond .col{display:grid;gap:16px;align-content:start}
+@media(min-width:760px){.beyond .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}.beyond h2{grid-column:1/-1}}
+
+.notes{background:var(--lapis);color:#fff;font-size:15px;line-height:1.75}
+.notes .in{display:grid;gap:26px}
+.notes h3{font-size:17px;margin-bottom:6px}
+.notes ul{list-style:none;display:grid;gap:8px}
+@media(min-width:760px){.notes .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="play" id="play">
+  <header><div class="in">
+    <h1>2の壁</h1>
+    <p>離れた2人が、連絡せずに答えを合わせるゲームです。どんな作戦を立てても、2歩より先へは進めません。越えられるか、試してください。</p>
+  </div></header>
+
+  <div class="stage">
+    <svg id="scene" role="img" aria-label="旅人が石の壁に向かって歩く道">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".6" style="stop-color:color-mix(in srgb,var(--sky1) 72%,var(--sky2))"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+      </defs>
+      <rect id="air" width="100%" fill="url(#sky)"/>
+      <g id="sun"><circle class="sun" r="1" fill="#ffe59b"/></g>
+      <g id="land">
+        <path fill="var(--snow2)" d="M0 340V262L52 236L96 256L166 208L214 242L270 224L346 178L396 218L450 198L530 140L584 188L640 162L740 84L800 148L850 120L950 52L1030 132L1084 98L1200 172V340z"/>
+        <path fill="var(--snow)" d="M52 236L96 256L83 263L72 254L58 258L47 246zM166 208L214 242L200 254L188 239L173 245L159 226zM346 178L396 218L381 232L369 215L353 222L338 199zM530 140L584 188L568 204L555 184L538 193L522 165zM740 84L800 148L782 170L768 143L748 154L730 117zM950 52L1030 132L1006 159L987 126L961 140L940 94zM1084 98L1200 172L1165 197L1137 166L1100 179L1079 136z"/>
+        <path fill="var(--hill)" d="M0 340v-86c96-34 196-26 300 2s206 6 306-18 190 12 296 10 196-34 298-30v122z"/>
+        <path fill="var(--hill2)" d="M0 340v-42c150-26 300 14 470 2s270-34 420-14 210 8 310-6v60z"/>
+      </g>
+      <g id="stupa"><g id="stupa-art">
+        <path fill="var(--dome)" d="M0 184h200v7h-6v25H6v-25H0zM20 159h160v6h-4v19H24v-19h-4zM30 160C30 112 60 88 100 88s70 24 70 72zM86 72h28v18H86zM78 66h44v7H78zM98 6h4v60h-4zM69 60q31-8 62 0zM73 51q27-8 54 0zM77.5 43q22.5-8 45.0 0zM82 35.5q18-8 36 0zM86.5 28.5q13.5-8 27.0 0zM91 22q9-8 18 0z"/>
+        <path fill="var(--dome2)" d="M0 184h62v7h-2v25H6v-25H0zM20 159h44v6h-2v19H24v-19h-4zM30 160C30 112 60 88 100 88 76 97 62 126 64 160zM86 72h10v17H86zM78 66h17v7H78zM69 60q15.5-4 26.66-4v4zM73 51q13.5-4 23.22-4v4zM77.5 43q11.25-4 19.35-4v4zM82 35.5q9-4 15.48-4v4zM86.5 28.5q6.75-4 11.61-4v4zM91 22q4.5-4 7.74-4v4zM88 184h24l9 32H79z"/>
+        <path fill="none" stroke="var(--dome)" stroke-width="2.4" d="M86 191h28M84 198h32M82 205h36M80 212h40"/>
+        <circle cx="100" cy="5" r="4" fill="var(--dome)"/>
+      </g></g>
+      <g id="wall"></g>
+      <g id="road"></g>
+      <g id="steps"></g>
+      <g id="man"><g id="manin"><g id="man-art">
+        <ellipse cx="38" cy="111" rx="30" ry="3.500" fill="#17202b" opacity=".28"/>
+        <rect class="foot" x="25" y="100" width="14" height="10" rx="3.500" fill="#33271f"/>
+        <rect class="foot" x="42" y="100" width="14" height="10" rx="3.500" fill="#4a392e"/>
+        <g class="body">
+          <path fill="#4a392e" d="M3 36h24v50H3z"/><path fill="#7a5f4c" d="M0 30h30v7H0z"/>
+          <g fill="#f6f0df"><circle cx="10" cy="46" r="4.600"/><circle cx="20.500" cy="46" r="4.600"/><circle cx="10" cy="57" r="4.600"/><circle cx="20.500" cy="57" r="4.600"/><circle cx="10" cy="68" r="4.600"/><circle cx="20.500" cy="68" r="4.600"/><circle cx="10" cy="79" r="4.600"/><circle cx="20.500" cy="79" r="4.600"/></g>
+          <g fill="#a98a63"><circle cx="10" cy="46" r="1.500"/><circle cx="20.500" cy="46" r="1.500"/><circle cx="10" cy="57" r="1.500"/><circle cx="20.500" cy="57" r="1.500"/><circle cx="10" cy="68" r="1.500"/><circle cx="20.500" cy="68" r="1.500"/><circle cx="10" cy="79" r="1.500"/><circle cx="20.500" cy="79" r="1.500"/></g>
+          <path fill="#c23a2b" d="M31 47c-3 16-6 37-10 56h39c0-20-3-40-9-56-5-6-15-6-20 0z"/>
+          <path fill="#8d241a" d="M31 47c-3 16-6 37-10 56h12c0-20 0-42 6-60-3 0-6 2-8 4z"/>
+          <path fill="none" stroke="#8d241a" stroke-width="1.600" d="M46 66c-3 12-4 25-4 37M53 68c1 12 1 24 0 35"/>
+          <circle cx="43" cy="34" r="9.500" fill="#e6b189"/><path fill="#c48c63" d="M34 32c0 8 4 11 8 11.400C39 40 38 36 38 32z"/><circle cx="48.500" cy="35.500" r="1.300" fill="#17202b"/>
+          <path fill="#f5e2ad" d="M20 32 42 12l24 20c-14 4.500-32 4.500-46 0z"/><path fill="#d8b96f" d="M20 32 42 12l-4 23c-6 0-13-1-18-3z"/>
+          <path stroke="#33271f" stroke-width="2.800" stroke-linecap="round" d="M69 17v93"/>
+          <circle cx="69" cy="10" r="5.400" fill="none" stroke="#e0a81c" stroke-width="2.600"/><circle cx="64.500" cy="16" r="2" fill="none" stroke="#e0a81c" stroke-width="1.400"/><circle cx="73.500" cy="16" r="2" fill="none" stroke="#e0a81c" stroke-width="1.400"/>
+          <path fill="#d9523f" d="M44 51c9 1 17 5 24 11l-4 11c-8-4-16-6-23-7z"/><circle cx="68" cy="68" r="3.800" fill="#e6b189"/>
+        </g>
+      </g></g><g id="tag"><rect rx="4" fill="#17202b"/><text id="score" fill="#fff"></text></g></g>
+    </svg>
+    <div class="cap"><p class="in" id="cap" aria-live="polite">「黒・黒」だけ負けています。○×を変えて、負けをなくせますか？</p></div>
+  </div>
+
+  <div class="board" id="board"><div class="in cols">
+    <div class="left">
+      <div class="modes" role="group" aria-label="挑み方">
+        <button id="m-plan" aria-pressed="true">先に答えを決める</button>
+        <button id="m-pair" aria-pressed="false">もつれた粒子を測る</button>
+      </div>
+      <div class="txt" id="t-plan">
+        <h2>黒どうしだけ、ちがう答えで勝ち</h2>
+        <p>AさんとBさんに、白か黒のカードが1枚ずつ届きます。○×を押して、カードごとの答えを先に決めてください。勝つ組み合わせで1歩進み、負ける組み合わせで1歩下がります。</p>
+      </div>
+      <div class="txt" id="t-pair" hidden>
+        <h2>測る向きを、回して決める</h2>
+        <p>2人は粒子を1つずつ受け取り、カードの色で決めた向きに測って、出た○×で答えます。2人の向きが近いほど同じ答え、反対を向くほどちがう答えが出やすくなります。</p>
+        <div class="pick" role="group" aria-label="受け取る粒子">
+          <button id="p-q" aria-pressed="true">もつれた粒子</button>
+          <button id="p-c" aria-pressed="false">答えを持つ粒子</button>
+        </div>
+        <p class="small" id="about"></p>
+      </div>
+    </div>
+
+    <div class="tbl" id="tbl"></div>
+
+    <div class="side" id="s-plan">
+      <h3>試した作戦 <span id="count">1</span> / 16</h3>
+      <div class="log" id="log" aria-hidden="true"></div>
+      <p class="small">数字は、その作戦で進めた歩数です。</p>
+      <button class="go" id="all">16通りすべて試す</button>
+      <button class="go" id="next" hidden>もつれた粒子で挑む</button>
+    </div>
+    <div class="side" id="s-pair" hidden>
+      <svg id="dial" viewBox="-152 -152 304 304" role="group" aria-label="測る向きのダイヤル"></svg>
+      <div class="acts">
+        <button class="go" id="measure">1,048,576回 測る</button>
+        <button class="sub" id="best">いちばん遠くへ</button>
+      </div>
+      <p class="small mid">毎回ランダムにカードを配ります。2023年の実験と同じ回数です。</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="band why"><div class="in">
+  <h2>なぜ2歩で止まり、なぜ越えられるのか</h2>
+  <div class="two">
+    <div>
+      <h3>先に答えを決めると、1か所は必ず負ける</h3>
+      <div class="fill" role="img" aria-label="4つの組み合わせのうち、3つは必ず勝ち、1つは必ず負ける"><i style="--w:100%">+1</i><i style="--w:100%">+1</i><i style="--w:100%">+1</i><i style="--w:0%;--c:var(--ink)">−1</i></div>
+      <p class="sum">2歩 <span>3歩進んで、1歩下がる</span></p>
+      <p>○×を1つ変えると、表の2マスが必ず同時にひっくり返ります。だから負けの数は1か3のまま、0にはなりません。相談して作戦を毎回変えても、平均が2歩を超えることはありません。</p>
+    </div>
+    <div>
+      <h3>もつれた粒子なら、必ず負ける場所がなくなる</h3>
+      <div class="fill" role="img" aria-label="4つの組み合わせのどれも、約85パーセントの確率で勝つ"><i style="--w:85.4%">85%</i><i style="--w:85.4%">85%</i><i style="--w:85.4%">85%</i><i style="--w:85.4%">85%</i></div>
+      <p class="sum">2.83歩 <span>約0.707歩ずつ、4か所とも進む</span></p>
+      <p>必ず勝てる組み合わせも、なくなります。その代わり、4つとも約85%で勝てます。黒どうしの向きだけを離し、残りの3組を45度ずつに並べたときが最高で、それより先へは進めません。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band real"><div class="in">
+  <h2>現実の世界も、壁を越えていた</h2>
+  <p>ここまでは、このページの中の計算です。離れた場所に置いた本物の電子や回路でも、同じゲームが行われました。測り終えるまでの時間は、光が相手に届く時間より短くしてあります。</p>
+  <figure class="exp">
+    <div class="run">
+      <div>
+        <h3>2015年 デルフト工科大学</h3>
+        <p class="val">2.42歩 <small>±0.20</small></p>
+        <p class="small">1.3km離した電子を245回測定</p>
+      </div>
+      <div>
+        <div class="plot" role="img" aria-label="2.42歩。誤差の範囲は2.22から2.62歩で、2の壁より先にある"><i class="wall"></i><i class="axis"></i><i class="lim"></i><i class="err" style="left:32%;width:40%"></i><i class="dot" style="left:52%"></i><span style="left:0">壁 2</span><span style="right:0">量子の限界 2.83</span></div>
+        <p>粒子が答えを持っている世界でも、約4%の確率で偶然起こる差です。</p>
+      </div>
+    </div>
+    <div class="run">
+      <div>
+        <h3>2023年 チューリッヒ工科大学</h3>
+        <p class="val">2.0747歩 <small>±0.0033</small></p>
+        <p class="small">約30m離した超伝導回路を1,048,576回測定</p>
+      </div>
+      <div>
+        <div class="plot" role="img" aria-label="2.0747歩。誤差は点の大きさより小さく、2の壁をわずかに越えている"><i class="wall"></i><i class="axis"></i><i class="lim"></i><i class="dot" style="left:17.47%"></i><span class="note" style="left:calc(17.47% + 16px)">誤差は点より小さい</span><span style="left:0">壁 2</span><span style="right:0">量子の限界 2.83</span></div>
+        <p><b>粒子が答えを持っている世界なら、偶然こうなる確率は10の108乗分の1未満です。</b>壁を越えた幅はわずかでも、誤差の22倍以上あります。理想の2.83歩に届かないのは、もつれや測定が完全ではないためです。</p>
+      </div>
+    </div>
+  </figure>
+</div></section>
+
+<section class="band beyond"><div class="in">
+  <h2>答えは、片方の中だけでは決まっていない</h2>
+  <div class="col">
+    <p>粒子がそれぞれ答えを持ち歩いているなら、16通りの作戦のどれかを選んでいるのと同じです。だから2歩で止まるはずでした。</p>
+    <p>現実は越えました。「1つ1つが自分の答えを持ち、離れた相手とは影響し合わない」という見方は、成り立ちません。</p>
+    <p>ここから「この世界に、単独で成り立っているものは一つもない」と広げるのは、実験の結果ではなく解釈です。</p>
+  </div>
+  <div class="col">
+    <p>よく似た考えに、仏教の「空」があります。「何もない」ではなく、「それだけで成り立つ実体がない」という意味です。</p>
+    <p>空を説く般若経は、1世紀ごろにガンダーラ語で書かれた写本がパキスタンで見つかっています。</p>
+    <p>ただし、2つは別々の道です。仏教が量子力学を予言していたわけではありません。</p>
+  </div>
+</div>
+<svg class="end" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="690" cy="112" r="96" fill="#ffe59b"/>
+  <path fill="var(--hill)" d="M0 240v-74c120-44 250-34 390-4s290 14 430-14 260-8 380 16v76z"/>
+  <path fill="var(--hill2)" d="M0 240v-36c160-28 330 8 520 0s300-30 440-14 160 10 240-2v52z"/>
+  <use href="#stupa-art" x="590" y="24"/>
+  <use href="#man-art" transform="translate(498 153) scale(.78)"/>
+</svg>
+</section>
+
+<section class="band notes"><div class="in">
+  <div>
+    <h3>このページの中身について</h3>
+    <ul>
+      <li>「歩数」は、物理でCHSHのS値と呼ばれる量です。2はベルの不等式(CHSH不等式)の上限、2.83は量子力学の上限(2√2)です。</li>
+      <li>もつれた粒子は、量子力学の式に従ってブラウザが作る模擬です。プログラムは2人の向きを両方見てから答えを作っています。連絡できない2人には、まねできません。</li>
+      <li>実験の結論には、測り方を粒子と無関係にランダムに選べた、という前提があります。</li>
+    </ul>
+  </div>
+  <div>
+    <h3>出典</h3>
+    <ul>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10172133/">2023年の実験(Storz ほか、Nature)</a></li>
+      <li><a href="https://arxiv.org/abs/1508.05949">2015年の実験(Hensen ほか、Nature)</a></li>
+      <li><a href="https://otani.repo.nii.ac.jp/record/8089/files/EB41-1_OCR_03.pdf">般若経の写本の年代(Allon・Salomon、2010年)</a></li>
+      <li><a href="https://kaken.nii.ac.jp/ja/grant/KAKENHI-PROJECT-22520054/">ガンダーラ語写本の研究(辛嶋静志、科研費)</a></li>
+    </ul>
+  </div>
+</div></section>
+
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const play = $('play'), scene = $('scene');
+
+/* ── ゲームのきまり ──
+   場面は [Aのカード, Bのカード] の4通り。0=白, 1=黒。
+   黒・黒だけ「ちがう答え」で勝ち、ほかは「同じ答え」で勝ち。 */
+const SCENES = [[0, 0], [0, 1], [1, 0], [1, 1]];
+const NAMES = ['白・白', '白・黒', '黒・白', '黒・黒'];
+const SIGN = [1, 1, 1, -1];
+const WHO = ['A', 'A', 'B', 'B'];          // plan と ang の並び: A白, A黒, B白, B黒
+const FAR = [0, 90, 45, -45];              // 2√2 に届く向き
+const st = { mode: 'plan', plan: [1, 1, 1, 1], tried: 1, ang: [-30, 10, 30, -10], pair: 'q' };
+let run = null, busy = 0, timer = 0;
+
+const cosd = d => Math.cos(d * Math.PI / 180);
+const gap = d => { d = Math.abs(d) % 360; return d > 180 ? 360 - d : d; };
+
+/* 場面ごとの歩数(勝つ割合 − 負ける割合)の理論値。合計がCHSHのS値になる */
+function expected() {
+  return SCENES.map(([x, y], i) => {
+    if (st.mode === 'plan') return SIGN[i] * st.plan[x] * st.plan[2 + y];
+    const d = gap(st.ang[x] - st.ang[2 + y]);
+    return SIGN[i] * (st.pair === 'q' ? cosd(d) : 1 - d / 90);
+  });
+}
+const sum = a => a.reduce((p, v) => p + v, 0);
+
+/* n回測って、場面ごとの勝ち数と回数を足し込む */
+function measure(n, win, tot) {
+  const ang = st.ang.map(d => d * Math.PI / 180), q = st.pair === 'q';
+  const same = SCENES.map(([x, y]) => (1 + Math.cos(ang[x] - ang[2 + y])) / 2);
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() < .5 ? 0 : 1, y = Math.random() < .5 ? 0 : 1, k = 2 * x + y;
+    let a, b;
+    if (q) {
+      // もつれた粒子: 片方だけ見れば○×は半々。そろう確率は、2人の向きの差で決まる
+      a = Math.random() < .5 ? 1 : -1;
+      b = Math.random() < same[k] ? a : -a;
+    } else {
+      // 答えを持つ粒子: 出発のときに決めた矢印を共有し、各自は自分の向きだけを見て答える
+      const own = Math.random() * 2 * Math.PI;
+      a = Math.cos(ang[x] - own) >= 0 ? 1 : -1;
+      b = Math.cos(ang[2 + y] - own) >= 0 ? 1 : -1;
+    }
+    tot[k]++;
+    if (a * b === SIGN[k]) win[k]++;
+  }
+}
+
+/* ── 表とダイヤルを組み立てる ── */
+const card = i => `<span class="card ${WHO[i]} c${i % 2}">${WHO[i]}</span>`;
+const head = (i, row) => `<div class="hd ${row ? 'row' : ''}">${card(i)}<button class="flip" id="f${i}"></button>
+  <svg class="way" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="20" fill="none" stroke="var(--line)" stroke-width="2"/><path id="w${i}" d="M0 9V-9M-6-5 0-14 6-5" fill="none" stroke="var(--${i < 2 ? 'a' : 'b'})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+const face = '<span class="ans"></span><span class="gain"></span>';
+const cell = i => `<div><p class="goal">${SIGN[i] > 0 ? '同じなら勝ち' : 'ちがえば勝ち'}</p><div class="cell" id="c${i}"><div class="face">${face}</div><div class="face inv" aria-hidden="true">${face}</div></div></div>`;
+$('tbl').innerHTML = '<p class="corner">カードと<br><span id="corner">答え</span></p>' + head(2) + head(3) + head(0, 1) + cell(0) + cell(1) + head(1, 1) + cell(2) + cell(3);
+const cells = SCENES.map((_, i) => $('c' + i));
+
+const LEN = [126, 126, 80, 80];
+$('dial').innerHTML = `<circle r="148" fill="var(--stone)"/><circle r="126" fill="none" stroke="var(--line)" stroke-width="1.500"/><circle r="80" fill="none" stroke="var(--line)" stroke-width="1.500"/>`
+  + [0, 45, 90, 135, 180, 225, 270, 315].map(d => `<path d="M0-148V-140" stroke="var(--sub)" stroke-width="2" transform="rotate(${d})"/>`).join('')
+  + [0, 1, 2, 3].map(i => `<path id="l${i}" fill="none" stroke="var(--${i < 2 ? 'a' : 'b'})" stroke-width="5" stroke-linecap="round"/>`).join('')
+  + '<circle r="9" fill="var(--ink)"/>'
+  + [2, 3, 0, 1].map(i => `<g class="hand" id="h${i}" tabindex="0" role="slider" aria-valuemin="-180" aria-valuemax="180" aria-label="${WHO[i]}さんに${i % 2 ? '黒' : '白'}が届いたときの測る向き">
+      <circle r="27" fill="transparent"/><rect x="-16" y="-20" width="32" height="40" rx="5" fill="${i % 2 ? '#17202b' : '#fff'}" stroke="var(--${i < 2 ? 'a' : 'b'})"/><text y="7" fill="${i % 2 ? '#fff' : '#17202b'}">${WHO[i]}</text></g>`).join('');
+
+const GRAY = [...Array(16).keys()].map(i => i ^ (i >> 1));   // 隣どうしは○×が1つだけ違う並び
+const bits = p => p.reduce((m, v, i) => m | (v < 0 ? 1 << i : 0), 0);
+const plan = m => [0, 1, 2, 3].map(i => m >> i & 1 ? -1 : 1);
+$('log').innerHTML = GRAY.map(m => `<i id="g${m}"></i>`).join('');
+
+/* ── 風景を画面の幅に合わせて置く ── */
+let W, G, U, T, manH, lane, X, clear = 0;
+const svg = (tag, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+const bars = SCENES.map(([x, y]) => {
+  const g = svg('g', {});
+  g.append(svg('path', {}), svg('rect', { rx: 1.5, fill: x ? '#17202b' : '#fff' }), svg('rect', { rx: 1.5, fill: y ? '#17202b' : '#fff' }), svg('text', { 'text-anchor': 'start' }));
+  $('steps').append(g);
+  return g;
+});
+
+function layout() {
+  W = scene.clientWidth;
+  const H = scene.clientHeight, big = W >= 960;
+  if (!W) return;
+  lane = big ? 24 : 17;
+  G = H - (2 * lane + (big ? 44 : 36));
+  U = (W - 16) / 6.5; X = v => 8 + (v + 3.1) * U;
+  T = Math.max(17, Math.min(70, U * .34));
+  manH = Math.max(50, Math.min(116, G * .36));
+  const lead = play.querySelector('header p').getBoundingClientRect(), under = lead.bottom - scene.getBoundingClientRect().top;
+  clear = big ? lead.right + 14 : 0;
+  $('air').setAttribute('height', G + 1);
+  $('land').setAttribute('transform', `translate(0 ${G}) scale(${W / 1200} ${Math.min(W / 1200, G * .66 / 282, big ? Math.max(.25, (G - under - 6) / 162) : 9)}) translate(0 -340)`);
+
+  // ストゥーパと朝日は壁の向こう
+  const from = X(2) + T, room = W - from, sw = Math.min(room * .9, G * .66 / 1.08);
+  $('stupa').setAttribute('transform', `translate(${from + (room - sw) / 2} ${G - sw * 1.08}) scale(${sw / 200})`);
+  const r = G * .27;
+  $('sun').setAttribute('transform', `translate(${from + room / 2} ${G * .43}) scale(${r})`);
+
+  // 壁: 大きな石のすき間を薄い板石で埋める、ガンダーラ地方の石積み
+  let seed = 7, s = '', y = 0, k = 0;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const top = G * (big ? .9 : .95), x0 = X(2), gapw = Math.max(.6, T * .022);
+  const put = (x, w, h) => {
+    const cx = x + w / 2, cy = y + h / 2, tx = (rnd() - .36) * T * 2.6;
+    const pile = Math.max(0, 1 - Math.abs(cx + tx - T / 2) / (T * 1.7)) * T * .55 * rnd();
+    s += `<rect class="stone" x="${x0 + x + gapw / 2}" y="${G - y - h + gapw / 2}" width="${w - gapw}" height="${Math.max(0, h - gapw)}" rx="${T * .03}" fill="${['#dfe2dd', '#c8cdc8', '#b3bab6', '#9ba5a2'][rnd() * 4 | 0]}" style="--x:${tx.toFixed(1)}px;--y:${(cy - Math.min(w, h) / 2 - pile).toFixed(1)}px;--r:${((rnd() - .5) * 200).toFixed(0)}deg;--d:${(cy / top * 170).toFixed(0)}ms"/>`;
+  };
+  while (y < top - 1) {
+    const h = Math.min(T * (.46 + .14 * rnd()), top - y), w = T * (.52 + .14 * rnd()), left = k++ % 2;
+    put(left ? 0 : T - w, w, h);
+    const y1 = y;
+    for (let j = 0; j < 3; j++) { y = y1 + h * j / 3; put(left ? w : 0, T - w, h / 3); }
+    y = y1 + h;
+    if (y < top - 1) { const t = Math.min(T * .13, top - y), c = T * (.3 + .4 * rnd()); put(0, c, t); put(c, T - c, t); y += t; }
+  }
+  $('wall').innerHTML = `<rect class="joint" x="${x0}" y="${G - top}" width="${T}" height="${top}" fill="#4a555c"/>` + s;
+
+  // 道と目盛り
+  const fs = big ? 16 : 13, ty = G + (big ? 24 : 19);
+  $('road').innerHTML = `<rect y="${G}" width="${W}" height="${H - G}" fill="var(--road)"/><rect y="${G}" width="${W}" height="3" fill="#76838c"/>`
+    + `<path d="M${x0} ${ty + 6}V${H}" stroke="#aab4bc" stroke-width="1.500" stroke-dasharray="6 4"/>`
+    + [-3, -2, -1, 0, 1, 2, 3].map(v => `<text class="${v === 3 ? 'three' : ''}" x="${X(v)}" y="${ty}" text-anchor="middle" font-size="${fs}" fill="${v === 2 ? '#fff' : '#aab4bc'}">${String(v).replace('-', '−')}</text>`).join('')
+    + `<text class="lim" x="${X(2 * Math.SQRT2)}" y="${ty}" text-anchor="middle" font-size="${fs}" fill="#fff">2.83</text>`;
+  $('manin').setAttribute('transform', `scale(${manH / 112})`);
+  $('score').setAttribute('font-size', big ? 26 : 18);
+  marks();
+  paint();
+}
+
+/* 1歩ぶんの矢羽根 */
+function chevron(x1, x2, y, h) {
+  const s = Math.sign(x2 - x1), w = Math.abs(x2 - x1);
+  if (w < 3) return '';
+  const a = x1 + s, b = x2 - s, t = s * Math.min(h * .4, (w - 2) / 2);
+  return `M${a} ${y}H${b - t}L${b} ${y + h / 2}L${b - t} ${y + h}H${a}L${a + t} ${y + h / 2}Z`;
+}
+
+/* ── 描く ──
+   shown は画面に出ている歩数。目標 goal へ少しずつ近づけて動きを作る。 */
+let shown = [0, 0, 0, 0], goal = expected(), raf = 0;
+const num = v => (Math.abs(v) < 5e-7 ? 0 : v);
+const signed = (v, d) => (v < 0 && +v.toFixed(d) !== 0 ? '−' : '+') + Math.abs(v).toFixed(d);
+const steps = v => (st.mode === 'plan' ? Math.abs(Math.round(v)) : Math.abs(v).toFixed(2)).toString().replace(/^/, v < -.005 ? '−' : '') + '歩';
+const opened = () => sum(expected()) > 2 + 1e-9;   // 理論値で決める。測定のばらつきで開くことはない
+
+function paint() {
+  if (!W) return;
+  const y0 = G + lane + (W >= 960 ? 36 : 29) - lane, seg = [];
+  let p = 0;
+  shown.forEach((v, i) => { if (v < 0) seg[i] = [p, p += v]; });
+  shown.forEach((v, i) => { if (v >= 0) seg[i] = [p, p += v]; });
+  bars.forEach((g, i) => {
+    const [bar, c1, c2, label] = g.children, [v1, v2] = seg[i], back = shown[i] < 0;
+    const x1 = X(v1), x2 = X(v2), w = Math.abs(x2 - x1), y = y0 + (back ? 0 : lane + 3);
+    bar.setAttribute('d', chevron(x1, x2, y, lane));
+    bar.setAttribute('fill', back ? 'none' : '#fff');
+    bar.setAttribute('stroke', back ? '#fff' : 'none');
+    bar.setAttribute('stroke-width', 1.5);
+    const ch = lane * .62, cw = ch * .74, wide = w > 128, fit = w > cw * 2 + lane * 1.05, mid = (x1 + x2) / 2 - (wide ? 24 : 0);
+    [c1, c2].forEach((c, j) => {
+      c.setAttribute('visibility', fit ? 'visible' : 'hidden');
+      c.setAttribute('x', mid - cw - 1.5 + j * (cw + 3)); c.setAttribute('y', y + (lane - ch) / 2);
+      c.setAttribute('width', cw); c.setAttribute('height', ch);
+      c.setAttribute('stroke', back ? '#fff' : '#17202b'); c.setAttribute('stroke-width', 1.4);
+    });
+    label.textContent = wide ? (st.mode === 'plan' ? signed(goal[i], 0) : signed(goal[i], 2)) : '';
+    label.setAttribute('x', mid + cw + 9); label.setAttribute('y', y + lane * .73);
+    label.setAttribute('font-size', 16); label.setAttribute('fill', back ? '#fff' : '#17202b');
+    cells[i].style.setProperty('--w', ((1 + shown[i]) * 50).toFixed(2) + '%');
+  });
+  // 旅人の杖の先が、いまの歩数の位置。壁が閉じている間は壁の手前まで
+  const at = X(opened() ? p : Math.min(p, 2)), mw = manH / 112 * 72;
+  $('man').setAttribute('transform', `translate(${at - mw - 1} ${G - manH + 1})`);
+  const t = $('score'), fs = +t.getAttribute('font-size'), w = t.getComputedTextLength() + fs * .8, box = $('tag').firstElementChild;
+  t.setAttribute('x', fs * .4); t.setAttribute('y', fs * 1.1);
+  box.setAttribute('width', w); box.setAttribute('height', fs * 1.5);
+  $('tag').style.transform = at - w < clear ? `translate(${mw + 10}px,${manH * .3}px)` : `translate(${Math.max(mw + 1 - w, 4 - (at - mw))}px,${-fs * 1.82}px)`;
+}
+
+function animate() {
+  let far = 0;
+  shown = shown.map((v, i) => { const d = goal[i] - v; far = Math.max(far, Math.abs(d)); return v + d * .17; });
+  if (far < .002 || still.matches) { shown = goal.slice(); raf = 0; play.classList.remove('walk'); }
+  else { raf = requestAnimationFrame(animate); play.classList.toggle('walk', far > .02); }
+  paint();
+}
+
+/* 数字・○×・ダイヤルの表示を、いまの状態に合わせる */
+function marks() {
+  const pair = st.mode === 'pair', s = sum(goal);
+  cells.forEach((c, i) => {
+    const [x, y] = SCENES[i], v = goal[i];
+    c.querySelectorAll('.face').forEach(f => {
+      const [a, r] = f.children;
+      a.textContent = pair ? Math.round((1 + v) * 50) + '%' : `A${st.plan[x] > 0 ? '○' : '×'} B${st.plan[2 + y] > 0 ? '○' : '×'}`;
+      r.textContent = pair ? signed(num(v), 2) + '歩' : v > 0 ? '勝ち +1' : '負け −1';
+    });
+  });
+  for (let i = 0; i < 4; i++) {
+    const o = st.plan[i] > 0 ? '○' : '×', d = st.ang[i], n = `${WHO[i]}さんに${i % 2 ? '黒' : '白'}が届いたときの答え`;
+    $('f' + i).textContent = o;
+    $('f' + i).setAttribute('aria-label', `${n}: ${o}`);
+    $('w' + i).setAttribute('transform', `rotate(${d})`);
+    const sx = Math.sin(d * Math.PI / 180), sy = -cosd(d);
+    $('l' + i).setAttribute('d', `M${sx * 14} ${sy * 14}L${sx * (LEN[i] - 14)} ${sy * (LEN[i] - 14)}`);
+    $('h' + i).setAttribute('transform', `translate(${sx * LEN[i]} ${sy * LEN[i]})`);
+    $('h' + i).setAttribute('aria-valuenow', d);
+    $('h' + i).setAttribute('aria-valuetext', d ? `${d > 0 ? '右' : '左'}へ${Math.abs(d)}度` : '真上');
+  }
+  $('score').textContent = steps(s);
+  const open = opened();
+  play.classList.toggle('open', open);
+  scene.setAttribute('aria-label', `旅人は${steps(s)}の位置。${open ? '壁は崩れ、その先のストゥーパまで見えています。' : '2歩の先に石の壁があります。'}`);
+  scene.querySelectorAll('.three').forEach(e => e.setAttribute('visibility', pair ? 'hidden' : 'visible'));
+  scene.querySelectorAll('.lim').forEach(e => e.setAttribute('visibility', pair ? 'visible' : 'hidden'));
+}
+
+const say = t => { if ($('cap').textContent !== t) $('cap').textContent = t; };
+const fmt = n => n.toLocaleString('ja-JP');
+const tries = () => { let n = 0; for (let m = st.tried; m; m &= m - 1) n++; return n; };
+
+function narrate() {
+  const s = sum(goal);
+  if (busy) return;
+  if (st.mode === 'plan') {
+    const lost = goal.map((v, i) => v < 0 ? i : -1).filter(i => i >= 0), n = tries();
+    if (n === 16) say('16通りすべて試しました。最高は2歩。先に答えを決める作戦では、壁を越えられません。');
+    else if (lost.length === 3) say('負けが3つに増えました。2歩下がっています。');
+    else if (n === 1) say('「黒・黒」だけ負けています。○×を変えて、負けをなくせますか？');
+    else say(n < 4 ? `負けが「${NAMES[lost[0]]}」に移りました。ほかの○×も変えてみてください。` : `今度は「${NAMES[lost[0]]}」で負けています。負けは移るだけで、なくなりません。`);
+  } else if (run) say(`${fmt(run.n)}回のうち${fmt(sum(run.win))}回勝ち、結果は${steps(s)}でした。${s >= 2.005 ? opened() ? '壁を越えています。' : '2歩を超えた分は、測定のばらつきです。' : st.pair === 'c' ? '壁は越えられません。' : ''}`);
+  else if (st.pair === 'c') say(s > 1.995 ? '壁の前で止まりました。粒子が答えを持っているかぎり、向きをどう変えても越えられません。' : '答えを持つ粒子に替えました。向きをどう変えても、壁の手前までしか進めません。');
+  else if (s >= 2.825) say('ここが限界です。もつれた粒子でも、2.83歩より先へは進めません。');
+  else if (opened()) say(`${s < 2.005 ? 'ほんのわずかに、' : ''}壁を越えました。必ず負ける組み合わせが、もうありません。もっと先へも行けます。`);
+  else say('まだ壁の手前です。黒どうしの向きだけを離し、ほかの3組は近づけてください。');
+}
+
+function update() {
+  goal = (run ? run.step : expected()).map(num);
+  if (st.mode === 'plan') st.tried |= 1 << bits(st.plan);
+  const pair = st.mode === 'pair', n = tries();
+  $('board').classList.toggle('pairmode', pair);
+  $('m-plan').setAttribute('aria-pressed', !pair); $('m-pair').setAttribute('aria-pressed', pair);
+  $('t-plan').hidden = $('s-plan').hidden = pair; $('t-pair').hidden = $('s-pair').hidden = !pair;
+  $('p-q').setAttribute('aria-pressed', st.pair === 'q'); $('p-c').setAttribute('aria-pressed', st.pair === 'c');
+  $('about').textContent = st.pair === 'q' ? '片方だけを見ると、○と×は半々の確率で出ます。2つを比べると、向きの近さに応じて答えがそろいます。' : 'どの向きで測られたら○か×かを、出発のときにすべて決めて持っている粒子です。';
+  $('count').textContent = n; $('corner').textContent = pair ? '向き' : '答え';
+  GRAY.forEach(m => {
+    const e = $('g' + m), p = plan(m), good = SCENES.filter(([x, y], i) => SIGN[i] * p[x] * p[2 + y] > 0).length === 3, seen = st.tried >> m & 1;
+    e.className = seen ? good ? 'up' : 'down' : ''; e.textContent = seen ? good ? '2' : '−2' : '';
+  });
+  $('all').hidden = n === 16; $('next').hidden = n < 16;
+  marks(); narrate();
+  if (!raf) raf = requestAnimationFrame(animate);
+}
+
+/* ── 操作 ── */
+const wait = (id, on) => $(id).setAttribute('aria-disabled', on);
+function stop() { clearTimeout(timer); timer = 0; busy = 0; run = null; wait('measure', false); wait('all', false); $('measure').textContent = `${fmt(2 ** 20)}回 測る`; }
+function mode(m) { stop(); st.mode = m; update(); }
+function look() {
+  const s = play.querySelector('.stage');
+  if (s.getBoundingClientRect().bottom < 160) s.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+}
+
+[0, 1, 2, 3].forEach(i => $('f' + i).addEventListener('click', () => {
+  stop(); st.plan[i] *= -1; update();
+  // この○×が関わる2マスだけが、必ず同時にひっくり返る
+  SCENES.forEach(([x, y], k) => { if (x === i || 2 + y === i) { cells[k].classList.remove('hit'); void cells[k].offsetWidth; cells[k].classList.add('hit'); } });
+}));
+$('m-plan').addEventListener('click', () => mode('plan'));
+$('m-pair').addEventListener('click', () => mode('pair'));
+$('next').addEventListener('click', () => { mode('pair'); $('m-pair').focus(); });
+$('p-q').addEventListener('click', () => { stop(); st.pair = 'q'; update(); });
+$('p-c').addEventListener('click', () => { stop(); st.pair = 'c'; update(); });
+$('best').addEventListener('click', () => { stop(); st.ang = FAR.slice(); update(); look(); });
+
+$('all').addEventListener('click', () => {
+  if (busy) return;
+  stop(); busy = 1; wait('all', true); say('16通りを順番に試しています。'); look();
+  let k = 0;
+  const next = () => {
+    st.plan = plan(GRAY[k]);
+    if (++k === 16) stop();
+    update();
+    if (k === 16) $('next').focus({ preventScroll: true });
+    if (k < 16) timer = setTimeout(next, still.matches ? 40 : 260);
+  };
+  next();
+});
+
+$('measure').addEventListener('click', () => {
+  if (busy) return;
+  stop(); busy = 1; wait('measure', true); say('カードを配って、測っています。'); look();
+  const win = [0, 0, 0, 0], tot = [0, 0, 0, 0];
+  let n = 0, size = 1024;
+  const next = () => {
+    measure(size, win, tot); n += size; size = n;       // 回数を倍々に増やすと、ばらつきが縮んでいく
+    run = { n, win, step: win.map((w, i) => tot[i] ? 2 * w / tot[i] - 1 : 0) };
+    const more = n < 2 ** 20;
+    $('measure').textContent = more ? `${fmt(n)}回目…` : `${fmt(n)}回 測る`;
+    if (more) timer = setTimeout(next, still.matches ? 0 : 130);
+    else { busy = 0; wait('measure', false); }
+    update();
+  };
+  next();
+});
+
+[0, 1, 2, 3].forEach(i => {
+  const h = $('h' + i);
+  const turn = d => { d = Math.round(d / 5) * 5; d = ((d + 180) % 360 + 360) % 360 - 180; if (d === -180) d = 180; if (d !== st.ang[i]) { stop(); st.ang[i] = d; update(); } };
+  // SVGの部品には touch-action が効かないので、つまみに触れたときのスクロールはここで止める
+  h.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  h.addEventListener('pointerdown', e => { h.setPointerCapture(e.pointerId); h.focus({ preventScroll: true }); e.preventDefault(); });
+  h.addEventListener('pointermove', e => {
+    if (!h.hasPointerCapture(e.pointerId)) return;
+    const b = $('dial').getBoundingClientRect();
+    turn(Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI);
+  });
+  h.addEventListener('keydown', e => {
+    const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    if (d) { e.preventDefault(); turn(st.ang[i] + d); }
+  });
+});
+
+/* ── 始める。ページが更新されたときは、前の状態から続ける ── */
+function start(d) {
+  if (d && Array.isArray(d.plan) && d.plan.length === 4 && Array.isArray(d.ang) && d.ang.length === 4) Object.assign(st, d);
+  update(); layout();
+  const seen = new ResizeObserver(layout); seen.observe(scene);
+  document.fonts?.addEventListener?.('loadingdone', layout);
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => st);
+if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
